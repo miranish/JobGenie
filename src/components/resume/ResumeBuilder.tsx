@@ -3,11 +3,12 @@ import { Card } from '../ui/card';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Separator } from '../ui/separator';
-import { Plus, Trash2, Download, FileText } from 'lucide-react';
+import { Plus, Trash2, Download, FileText, ScanSearch } from 'lucide-react';
 import { Resume, Education, WorkExperience, Skill, ResumeTemplate } from '@/types/resume';
 import resumeService, { TEMPLATE_PREVIEWS } from '@/services/resume';
 import { useAuth } from '@/context/AuthContext';
 import TemplateSelector from './TemplateSelector';
+import AtsScoreModal from './AtsScoreModal';
 
 interface ResumeBuilderProps {
   onSave?: () => void;
@@ -19,6 +20,7 @@ const ResumeBuilder: React.FC<ResumeBuilderProps> = ({ onSave }) => {
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<ResumeTemplate>(ResumeTemplate.CLASSIC);
+  const [atsOpen, setAtsOpen] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -458,15 +460,36 @@ const ResumeBuilder: React.FC<ResumeBuilderProps> = ({ onSave }) => {
       </Card>
 
       {/* Actions */}
-      <div className="flex justify-end gap-4">
-        <Button onClick={handleSave}>
-          Save Changes
-        </Button>
-        <Button onClick={generateLatexResume} disabled={generating}>
-          <FileText className="h-4 w-4 mr-2" />
-          {generating ? 'Generating...' : 'Generate PDF'}
-        </Button>
-      </div>
+      <Card className="p-4">
+        <div className="flex flex-wrap justify-end gap-3">
+          {/* ATS Score — primary CTA */}
+          <button
+            id="ats-score-btn"
+            onClick={() => setAtsOpen(true)}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-white transition-all duration-200"
+            style={{ background: 'linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%)', boxShadow: '0 4px 15px rgba(124,58,237,0.35)' }}
+          >
+            <ScanSearch size={16} />
+            🔍 Get ATS Score &amp; Insights
+          </button>
+
+          <Button variant="outline" onClick={handleSave}>
+            Save Changes
+          </Button>
+
+          <Button onClick={generateLatexResume} disabled={generating}>
+            <FileText className="h-4 w-4 mr-2" />
+            {generating ? 'Generating...' : 'Generate PDF'}
+          </Button>
+        </div>
+      </Card>
+
+      {/* ATS Score Modal */}
+      <AtsScoreModal
+        open={atsOpen}
+        onOpenChange={setAtsOpen}
+        resume={resume}
+      />
     </div>
   );
 };

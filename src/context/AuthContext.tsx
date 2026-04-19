@@ -98,12 +98,17 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         isLoading: false,
         error: null
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Registration error:', error);
+      const serverMessage =
+        error?.response?.data?.message ||
+        error?.response?.data?.errors
+          ? Object.values(error?.response?.data?.errors ?? {}).flat().join(', ')
+          : null;
       setAuthState(prev => ({
         ...prev,
         isLoading: false,
-        error: 'Registration failed. Please try again.'
+        error: serverMessage || 'Registration failed. Please try again.'
       }));
       throw error;
     }

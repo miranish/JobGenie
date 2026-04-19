@@ -124,7 +124,7 @@ const generateLatexResume = async (req, res) => {
       await fs.mkdir(publicDir, { recursive: true });
       
       const browser = await puppeteer.launch({
-        headless: 'new'
+        headless: true
       });
       const page = await browser.newPage();
 

@@ -1,16 +1,38 @@
 require('dotenv').config();
+const http = require('http');
 const express = require('express');
 const cors = require('cors');
 const morgan = require('morgan');
 const path = require('path');
+const { Server } = require('socket.io');
 const connectDB = require('./config/db');
 const authRoutes = require('./routes/auth.routes');
 const jobRoutes = require('./routes/job.routes');
 const jobApplicationRoutes = require('./routes/jobApplication.routes');
 const resumeRoutes = require('./routes/resume.routes');
+const aiRoutes = require('./routes/ai.routes');
+const aggregateRoutes = require('./routes/aggregate.routes');
+const { setIo } = require('./controllers/aggregate.controller');
 
 // Initialize express app
 const app = express();
+const httpServer = http.createServer(app);
+
+// Initialize Socket.io
+const io = new Server(httpServer, {
+  cors: {
+    origin: '*',
+    methods: ['GET', 'POST'],
+  },
+});
+setIo(io);
+
+io.on('connection', (socket) => {
+  console.log(`[Socket.io] Client connected: ${socket.id}`);
+  socket.on('disconnect', () => {
+    console.log(`[Socket.io] Client disconnected: ${socket.id}`);
+  });
+});
 
 // Connect to MongoDB
 connectDB();
@@ -54,6 +76,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/jobs', jobRoutes);
 app.use('/api/applications', jobApplicationRoutes);
 app.use('/api/resumes', resumeRoutes);
+app.use('/api/ai', aiRoutes);
+app.use('/api/aggregate', aggregateRoutes);
 
 // Error handling middleware
 app.use((err, req, res, next) => {
@@ -91,8 +115,9 @@ app.use((req, res) => {
 
 // Start server
 const PORT = process.env.PORT || 5001;
-app.listen(PORT, () => {
+httpServer.listen(PORT, () => {
     console.log(`Server running in ${process.env.NODE_ENV} mode on port ${PORT}`);
+    console.log(`Socket.io ready on port ${PORT}`);
 });
 
 module.exports = app;
